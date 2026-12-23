@@ -1,0 +1,28 @@
+@startuml
+title Séquence d'authentification JWT
+actor Client
+participant AuthController
+participant AuthService
+participant AuthenticationManager
+participant CustomUserDetailsService
+database "MySQL / Users" as DB
+participant JwtUtil
+Client -> AuthController : POST /api/auth/login
+AuthController -> AuthService : login(credentials)
+AuthService -> AuthenticationManager : authenticate
+AuthenticationManager -> CustomUserDetailsService : loadUserByUsername
+CustomUserDetailsService -> DB : findByUsername
+DB --> CustomUserDetailsService : utilisateur + hash BCrypt
+CustomUserDetailsService --> AuthenticationManager : UserDetails
+alt Mot de passe valide
+  AuthenticationManager --> AuthService : Authentication
+  AuthService -> JwtUtil : generateToken(username, role)
+  JwtUtil --> AuthService : JWT signé
+  AuthService --> AuthController : JwtResponse
+  AuthController --> Client : 200 OK + token Bearer
+else Identifiants invalides
+  AuthenticationManager --> AuthService : AuthenticationException
+  AuthService --> AuthController : exception
+  AuthController --> Client : 401 Unauthorized (handler)
+end
+@enduml

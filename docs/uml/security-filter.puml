@@ -1,0 +1,28 @@
+@startuml
+title Chaîne de sécurité des requêtes REST
+actor Client
+participant JwtAuthenticationFilter
+participant JwtUtil
+participant CustomUserDetailsService
+participant SecurityContextHolder
+participant "SecurityFilterChain\n+ @PreAuthorize" as Security
+participant Controller
+Client -> JwtAuthenticationFilter : Authorization: Bearer JWT
+JwtAuthenticationFilter -> JwtUtil : vérifier signature et expiration
+alt Token invalide
+  JwtUtil --> JwtAuthenticationFilter : exception
+  JwtAuthenticationFilter --> Client : 401 Unauthorized
+else Token valide
+  JwtUtil --> JwtAuthenticationFilter : username
+  JwtAuthenticationFilter -> CustomUserDetailsService : charger droits actuels
+  CustomUserDetailsService --> JwtAuthenticationFilter : UserDetails
+  JwtAuthenticationFilter -> SecurityContextHolder : Authentication
+  JwtAuthenticationFilter -> Security : filterChain.doFilter
+  alt Rôle autorisé
+    Security -> Controller : requête autorisée
+    Controller --> Client : réponse HTTP
+  else Rôle insuffisant
+    Security --> Client : 403 Forbidden
+  end
+end
+@enduml
