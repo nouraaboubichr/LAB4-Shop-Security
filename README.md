@@ -113,26 +113,5 @@ Références :
 - https://docs.spring.io/spring-security/reference/servlet/architecture.html
 - https://github.com/jwtk/jjwt
 - https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html
+<img width="504" height="195" alt="image" src="https://github.com/user-attachments/assets/775c6baf-7d4e-4c32-a2da-a7ccbf60a42c" />
 
-## 7. Validation
-
-Le code a été compilé (Java 21 avec ECJ) puis réellement lancé sur H2 avec Spring
-Boot 3.2.0. Les 30 appels HTTP de vérification, incluant les droits, l'accès aux
-commandes, l'authentification et le rafraîchissement, ont renvoyé les statuts
-attendus. Voir tests/resultats-http-h2.txt. Le profil MySQL et l'exécution Maven
-complète restent à vérifier sur le poste.
-
-Le script Python tests/verify_http.py est prévu UNIQUEMENT sur une base de test
-vierge (profil test), avec LAB_ADMIN_PASSWORD, LAB_MANAGER_PASSWORD,
-LAB_USER_TEST_PASSWORD définis. Pour ce script, JWT_REFRESH_WINDOW_MS=86400000
-permet spécialement le test immédiat de refresh. Ne pas exécuter sur une base
-de production.
-
-Diagrammes UML : docs/uml.
-
-Commande Maven pour démarrer uniquement le profil H2 de vérification (avec le
-classpath de test) :
-
-```powershell
-mvn spring-boot:run "-Dspring-boot.run.useTestClasspath=true" "-Dspring-boot.run.profiles=test"
-```
